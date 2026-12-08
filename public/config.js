@@ -5,7 +5,7 @@
  * ------------------------------------------------------------------ */
 window.OG_CONFIG = {
   programName: 'OG Contributor Program',
-  season: 'Season 1', // EDIT
+  season: 'Season 2',
   pollSeconds: 60,     // how often the browser checks the API for fresh data
   avatars: 'initials', // 'initials' | 'unavatar' (loads X avatars from unavatar.io)
 
