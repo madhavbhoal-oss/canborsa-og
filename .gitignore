@@ -1,0 +1,8 @@
+node_modules
+.env
+*.json.key
+google-sa*.json
+data/cache.json
+dist/
+test/real.xlsx
+dist-static/

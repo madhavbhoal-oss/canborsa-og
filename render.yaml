@@ -1,0 +1,26 @@
+# One-click deploy on Render (render.com) — Blueprint
+services:
+  - type: web
+    name: canborsa-og
+    runtime: node
+    plan: starter
+    buildCommand: "echo no build needed"
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SOURCE_MODE
+        value: auto
+      - key: SHEET_FILE_ID
+        value: 1kOM6523eLYGQypNDa0kqRe3OhKuKXRPt
+      - key: SHEET_TAB
+        value: Creator Analytics
+      - key: HEADER_ROW
+        value: "512"
+      - key: SYNC_INTERVAL_SECONDS
+        value: "300"
+      - key: GOOGLE_SERVICE_ACCOUNT_BASE64
+        sync: false
+      - key: SYNC_TOKEN
+        generateValue: true

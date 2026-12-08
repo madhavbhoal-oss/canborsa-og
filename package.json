@@ -1,0 +1,16 @@
+{
+  "name": "canborsa-og-program",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Standalone portal for the Canborsa OG Contributor Program — live leaderboard synced from Google Sheets.",
+  "main": "server/index.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "SOURCE_MODE=demo node --watch server/index.js",
+    "test": "node --test test/run.test.js",
+    "check-sheet": "node scripts/check-sheet.js",
+    "build:preview": "node scripts/build-preview.js"
+  },
+  "license": "UNLICENSED"
+}

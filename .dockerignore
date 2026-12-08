@@ -1,0 +1,8 @@
+.git
+.env
+node_modules
+test
+dist
+data/cache.json
+scripts/make_fixture.py
+test/real.xlsx

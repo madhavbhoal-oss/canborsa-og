@@ -1,0 +1,17 @@
+# Fly.io: fly launch --copy-config --no-deploy && fly secrets set GOOGLE_SERVICE_ACCOUNT_BASE64=... && fly deploy
+app = "canborsa-og"
+primary_region = "sin"
+[build]
+[env]
+  SOURCE_MODE = "auto"
+  HEADER_ROW = "512"
+  SHEET_TAB = "Creator Analytics"
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = false
+  min_machines_running = 1
+  [[http_service.checks]]
+    path = "/api/health"
+    interval = "60s"
+    timeout = "5s"
