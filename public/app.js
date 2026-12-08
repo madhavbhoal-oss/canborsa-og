@@ -241,7 +241,7 @@
     const meta = S.data && S.data.meta;
     return `<div class="panel" id="panel">
       <div class="panel__head">
-        <span class="panel__pair"><img src="/assets/logo.svg" alt="" width="20" height="20">OG / LEADERBOARD</span>
+        <span class="panel__pair"><img src="/assets/logo.png" alt="" width="20" height="20">OG / LEADERBOARD</span>
         <div class="panel__kpis">
           <div>Contributors<b class="num">${fmtN(t.contributors || 0)}</b></div>
           <div>Total Points<b class="num orange">${fmtC(t.points || 0)}</b></div>
