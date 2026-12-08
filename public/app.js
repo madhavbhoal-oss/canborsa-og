@@ -302,7 +302,7 @@
       <div id="lb-alert"></div>
       <div class="toolbar">
         <label class="search">${ico('search')}<input id="q" type="search" placeholder="Search OG member or X username" autocomplete="off" value="${esc(S.q)}" aria-label="Search contributors"></label>
-        <div class="chips" role="group" aria-label="Filter">${[['all', 'All'], ['10', 'Top 10'], ['25', 'Top 25']].map(([v, l]) =>
+        <div class="chips" role="group" aria-label="Filter">${[['all', 'All'], ['10', 'Top 10'], ['20', 'Top 20']].map(([v, l]) =>
           `<button class="chip ${S.filter === v ? 'on' : ''}" data-f="${v}" aria-pressed="${S.filter === v}">${l}</button>`).join('')}</div>
         <span class="toolbar__meta" id="lb-meta"></span>
       </div>
