@@ -212,15 +212,6 @@
       <div class="podium">${loading ? [1, 2, 3].map(() => '<div class="card skeleton" style="height:260px"></div>').join('') :
         [top3[1], top3[0], top3[2]].filter(Boolean).map((m) => podCard(m)).join('')}</div>
     </div></section>
-    <section class="section"><div class="wrap">
-      <div class="section__head"><div><p class="eyebrow">Program totals</p><h2>Collective impact</h2></div>
-        <span class="muted">${fmtN(t.contributors || 0)} OG contributors</span></div>
-      <div class="grid g4">
-        ${tile('Total Points', t.points, 'bolt', 'accent')}${tile('Total Views', t.views, 'eye')}${tile('Total Posts', t.posts, 'post')}${tile('Total Likes', t.likes, 'heart')}
-        ${tile('Video Content', t.video, 'video')}${tile('Quote RTs', t.quoteRt, 'quote')}${tile('X Spaces', t.spaces, 'mic')}${tile('Replies + Bookmarks', (t.replies || 0) + (t.bookmarks || 0), 'reply')}
-      </div>
-      <div class="card" style="margin-top:16px"><h3>Content mix</h3><p class="muted" style="margin:6px 0 18px;font-size:14px">Share of contribution types across all OGs</p>${mixBar(t)}</div>
-    </div></section>
     <section class="section"><div class="wrap grid g3">
       ${navCard('/stats', 'users', 'Contributor stats', 'Look up any OG and see their full contribution profile.')}
       ${navCard('/guidelines', 'shield', 'Guidelines', 'What counts, how it is scored and the rules of the program.')}
