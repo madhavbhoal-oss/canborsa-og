@@ -34,6 +34,8 @@
     clock: circ(12, 12, 10) + '|M12 6v6l4 2',
     sheet: 'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z|M3 9h18|M9 21V9',
     chevL: 'M15 18l-6-6 6-6', chevR: 'M9 18l6-6-6-6',
+    link: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7|M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
+    gift: 'M20 12v9H4v-9|M2 7h20v5H2z|M12 22V7|M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z|M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z',
     star: 'M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z',
   };
   const ico = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${(ICONS[n] || '').split('|').map((d) => `<path d="${d}"/>`).join('')}</svg>`;
@@ -501,6 +503,16 @@
       <div class="section__head"><div><p class="eyebrow">What counts</p><h2>Contribution categories</h2></div></div>
       <div class="grid g4">${cats.map((c, i) => `<div class="card cat reveal d${(i % 4) + 1}"><span class="ico-box">${ico(c.icon)}</span><h3>${esc(c.label)}</h3><p>${esc(c.text)}</p></div>`).join('')}</div>
       <div class="notice" style="margin-top:16px">${ico('info')}<span>Point values for each category are set in the program's scoring sheet. This portal shows the results exactly as calculated and never re-scores contributions.</span></div>
+    </div></section>
+    <section class="section"><div class="wrap">
+      <div class="section__head"><div><p class="eyebrow">Beyond content</p><h2>Everything you do counts</h2></div></div>
+      <div class="grid g4">${(C.beyond || []).map((c, i) => `<div class="card cat reveal d${(i % 4) + 1}"><span class="ico-box">${ico(c.icon)}</span><h3>${esc(c.label)}</h3><p>${esc(c.text)}</p>
+        <ul class="list list--do" style="margin-top:4px">${(c.points || []).map((x) => `<li>${ico('check')}<span>${esc(x)}</span></li>`).join('')}</ul></div>`).join('')}</div>
+      ${C.moreYouContribute ? `<div class="card card--accent more" style="margin-top:16px">
+        <div><span class="ico-box">${ico('bolt')}</span></div>
+        <div style="flex:1"><h3 style="font-size:24px">${esc(C.moreYouContribute.title)}</h3><p class="muted" style="margin:8px 0 0;max-width:720px">${esc(C.moreYouContribute.text)}</p>
+          <div class="pillars">${(C.moreYouContribute.pillars || []).map((x) => `<div><b>${esc(x.h)}</b><span>${esc(x.p)}</span></div>`).join('')}</div></div>
+      </div>` : ''}
     </div></section>
     <section class="section"><div class="wrap grid g2">
       <div class="card"><h3>Do</h3><ul class="list list--do">${r.do.map((x) => `<li>${ico('check')}<span>${esc(x)}</span></li>`).join('')}</ul></div>

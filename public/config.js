@@ -43,6 +43,27 @@ window.OG_CONFIG = {
     { key: 'bookmarks', label: 'Bookmarks',      icon: 'bookmark', text: 'Content valuable enough that people save it.' },
   ],
 
+  // "Beyond content" section on the Guidelines page. EDIT freely.
+  beyond: [
+    { label: 'On-chain activity', icon: 'link', text: 'Use Canborsa for real. Your activity on the platform shows you know the product you talk about.',
+      points: ['Trading crypto and real-world asset markets on Canborsa', 'Trying new markets and features as they launch', 'Staying active across the season, not just once'] },
+    { label: 'Referrals', icon: 'gift', text: 'Grow the Canborsa community by bringing in people who actually use it.',
+      points: ['Invite friends with your Canborsa referral link', 'Referrals who start trading count the most', 'Quality over quantity: no fake or duplicate accounts'] },
+    { label: 'Community activity', icon: 'users', text: 'Be the OG people turn to in the Canborsa community.',
+      points: ['Help newcomers in Discord, Telegram and on X', 'Share feedback, ideas and bug reports with the team', 'Join and support community events and campaigns'] },
+    { label: 'Overall metrics', icon: 'chart', text: 'Your full footprint matters, not a single viral post.',
+      points: ['Reach, engagement and conversations your content drives', 'Consistency of contributions across the season', 'Range: contributing across several categories'] },
+  ],
+  moreYouContribute: {
+    title: 'The more you contribute, the more points you earn',
+    text: 'Every quality contribution adds to your Total Points. Content, on-chain activity, referrals and community work all stack up, and consistent OGs who show up across categories climb the fastest.',
+    pillars: [
+      { h: 'Consistency', p: 'Show up every week, not just once.' },
+      { h: 'Quality', p: 'Original, accurate, genuinely useful content.' },
+      { h: 'Range', p: 'Contribute across content, on-chain and community.' },
+    ],
+  },
+
   rules: { // EDIT
     do: [
       'Tag @Canborsa_DEX and keep content accurate and on-topic.',
