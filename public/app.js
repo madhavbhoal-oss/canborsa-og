@@ -286,9 +286,7 @@
   // ---------- leaderboard
   const COLS = [
     { k: 'rank', l: 'Rank', cls: 'l sticky1', w: 78 }, { k: 'name', l: 'OG Member', cls: 'l sticky2' }, { k: 'username', l: 'X Username', cls: 'l' },
-    { k: 'posts', l: 'Total Posts' }, { k: 'views', l: 'Total Views' }, { k: 'likes', l: 'Total Likes' }, { k: 'video', l: 'Video Content' },
-    { k: 'quoteRt', l: 'Quote RT' }, { k: 'spaces', l: 'X Spaces' }, { k: 'points', l: 'Total Points' }, { k: 'weight', l: 'Contribution Weight' },
-    { k: 'replies', l: 'Total Replies' }, { k: 'bookmarks', l: 'Total Bookmarks' },
+    { k: 'points', l: 'Total Points' },
   ];
   function leaderboard(soft) {
     if (soft && $('#lb-root')) return updateBoard();
@@ -354,13 +352,13 @@
     const list = boardRows(); const meta = S.data && S.data.meta;
     $('#lb-meta').innerHTML = S.data ? `${list.length} of ${members().length} OGs · Last sync <b title="${esc(fullTime(meta.syncedAt))}">${esc(fullTime(meta.syncedAt))}</b>` : 'Loading…';
     if (!S.data) {
-      body.innerHTML = Array.from({ length: 10 }, () => `<tr><td colspan="13"><div class="skeleton" style="height:22px"></div></td></tr>`).join('');
+      body.innerHTML = Array.from({ length: 10 }, () => `<tr><td colspan="4"><div class="skeleton" style="height:22px"></div></td></tr>`).join('');
       $('#lb-cards').innerHTML = Array.from({ length: 5 }, () => '<div class="lbc skeleton" style="height:130px"></div>').join('');
       return;
     }
     if (!list.length) {
       const msg = `<div class="empty">${ico('search')}<div>No contributors match “${esc(S.q)}”.</div></div>`;
-      body.innerHTML = `<tr><td colspan="13">${msg}</td></tr>`; $('#lb-cards').innerHTML = msg; return;
+      body.innerHTML = `<tr><td colspan="4">${msg}</td></tr>`; $('#lb-cards').innerHTML = msg; return;
     }
     body.innerHTML = list.map((m) => {
       const top = m.rank >= 1 && m.rank <= 3; const k = keyOf(m);
@@ -368,10 +366,7 @@
         <td class="l sticky1">${rankBadge(m.rank)}${moveBadge(m.move)}</td>
         <td class="l sticky2"><div class="who">${avatar(m)}<b>${esc(m.name)}</b></div></td>
         <td class="l">${m.username ? `<span class="who"><a class="h" href="${xUrl(m.username)}" target="_blank" rel="noopener noreferrer">@${esc(m.username)}</a></span>` : '<span class="muted">—</span>'}</td>
-        <td class="num">${fmtN(m.posts)}</td><td class="num">${fmtN(m.views)}</td><td class="num">${fmtN(m.likes)}</td>
-        <td class="num">${fmtN(m.video)}</td><td class="num">${fmtN(m.quoteRt)}</td><td class="num">${fmtN(m.spaces)}</td>
-        <td class="num pts-cell">${fmtN(m.points)}</td><td class="num w-cell">${esc(m.weightDisplay || '—')}</td>
-        <td class="num">${fmtN(m.replies)}</td><td class="num">${fmtN(m.bookmarks)}</td></tr>`;
+        <td class="num pts-cell">${fmtN(m.points)}</td></tr>`;
     }).join('');
     $('#lb-cards').innerHTML = list.map((m) => {
       const top = m.rank >= 1 && m.rank <= 3;
@@ -379,11 +374,7 @@
         <a class="lbc__top" href="${href('/stats/' + keyOf(m))}" data-link>${rankBadge(m.rank)}${avatar(m, 'av--md')}
           <span class="lbc__name"><b>${esc(m.name)} ${moveBadge(m.move)}</b><span>${m.username ? '@' + esc(m.username) : ''}</span></span>
           <span class="lbc__pts num">${fmtN(m.points)}<small>points</small></span></a>
-        <div class="lbc__grid"><div>Posts<b class="num">${fmtN(m.posts)}</b></div><div>Views<b class="num">${fmtC(m.views)}</b></div><div>Weight<b class="num orange">${esc(m.weightDisplay || '—')}</b></div></div>
-        <details><summary>All stats</summary><div class="lbc__grid">
-          <div>Likes<b class="num">${fmtC(m.likes)}</b></div><div>Videos<b class="num">${fmtN(m.video)}</b></div><div>Quote RT<b class="num">${fmtN(m.quoteRt)}</b></div>
-          <div>Spaces<b class="num">${fmtN(m.spaces)}</b></div><div>Replies<b class="num">${fmtN(m.replies)}</b></div><div>Bookmarks<b class="num">${fmtN(m.bookmarks)}</b></div>
-        </div></details></div>`;
+</div>`;
     }).join('');
     S.changed = new Set();
   }
