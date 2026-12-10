@@ -72,11 +72,24 @@ window.OG_CONFIG = {
       'Keep it respectful: help newcomers understand Canborsa.',
     ],
     dont: [
-      'No bought engagement, bots, or engagement pods.',
+      'No fake engagement of any kind. See the zero-tolerance policy below.',
       'No financial promises, price predictions framed as fact, or misleading claims.',
       'No duplicate, recycled or AI-spun spam content.',
       'No impersonating the Canborsa team or other contributors.',
     ],
+  },
+
+  // Zero-tolerance policy shown on the Guidelines page. EDIT freely.
+  zeroTolerance: {
+    title: 'Zero tolerance: fake engagement means an instant ban',
+    text: 'The OG program rewards real impact. Any attempt to game the leaderboard leads to an immediate, permanent ban with no warning and no appeal.',
+    items: [
+      'Bought or bot-generated views, likes, replies, bookmarks or followers',
+      'View farming, engagement pods, like-for-like groups or automated activity',
+      'Fake, duplicate or self-referral accounts, and alt accounts of any kind',
+      'Wash trading or any artificial on-chain activity to inflate stats',
+    ],
+    outcome: ['Permanent removal from the OG program', 'All points forfeited', 'No rewards, now or in future seasons'],
   },
 
   faq: [ // EDIT

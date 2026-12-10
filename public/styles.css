@@ -322,6 +322,18 @@ table.lb { width: 100%; border-collapse: separate; border-spacing: 0; font-size:
 .cat .list .ico { width: 18px; height: 18px; }
 @media (max-width: 640px) { .more { flex-direction: column; padding: 20px; } .pillars { grid-template-columns: 1fr; } }
 
+.ban { border: 1px solid rgba(240,86,90,.45); background: linear-gradient(180deg, rgba(240,86,90,.10), rgba(240,86,90,.02) 70%), var(--surface); border-radius: var(--radius-lg); padding: 28px; }
+.ban__head { display: flex; gap: 16px; align-items: flex-start; }
+.ban__ico { width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: rgba(240,86,90,.15); color: var(--red); flex-shrink: 0; }
+.ban h3 { font-size: 24px; }
+.ban__head p { color: var(--text-2); margin: 8px 0 0; max-width: 760px; }
+.ban__grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-top: 20px; }
+.ban__out { background: rgba(0,0,0,.35); border: 1px solid rgba(240,86,90,.3); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.ban__out b { color: var(--red); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+.ban__out span { font-weight: 700; }
+.ban__out span::before { content: "⛔ "; }
+@media (max-width: 760px) { .ban { padding: 20px; } .ban__grid { grid-template-columns: 1fr; } .ban__head { flex-direction: column; } }
+
 /* ---------- footer ---------- */
 .footer { border-top: 1px solid var(--line); margin-top: 60px; }
 .footer__inner { max-width: var(--max); margin: 0 auto; padding: 28px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }

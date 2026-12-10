@@ -518,6 +518,15 @@
       <div class="card"><h3>Do</h3><ul class="list list--do">${r.do.map((x) => `<li>${ico('check')}<span>${esc(x)}</span></li>`).join('')}</ul></div>
       <div class="card"><h3>Don't</h3><ul class="list list--dont">${r.dont.map((x) => `<li>${ico('x')}<span>${esc(x)}</span></li>`).join('')}</ul></div>
     </div></section>
+    ${C.zeroTolerance ? `<section class="section" style="padding-top:0"><div class="wrap">
+      <div class="ban">
+        <div class="ban__head"><span class="ban__ico">${ico('shield')}</span><div><h3>${esc(C.zeroTolerance.title)}</h3><p>${esc(C.zeroTolerance.text)}</p></div></div>
+        <div class="ban__grid">
+          <ul class="list list--dont">${(C.zeroTolerance.items || []).map((x) => `<li>${ico('x')}<span>${esc(x)}</span></li>`).join('')}</ul>
+          <div class="ban__out"><b>What happens</b>${(C.zeroTolerance.outcome || []).map((x) => `<span>${esc(x)}</span>`).join('')}</div>
+        </div>
+      </div>
+    </div></section>` : ''}
     <section class="section"><div class="wrap">
       <div class="section__head"><div><p class="eyebrow">FAQ</p><h2>Questions</h2></div></div>
       <div class="faq">${(C.faq || []).map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('')}</div>
