@@ -249,7 +249,7 @@
           <div>Posts<b class="num">${fmtC(t.posts || 0)}</b></div>
         </div>
       </div>
-      <div class="panel__tabs" role="tablist">${[['points', 'POINTS'], ['views', 'VIEWS'], ['posts', 'POSTS'], ['likes', 'LIKES']].map(([k, l]) =>
+      <div class="panel__tabs" role="tablist">${[['points', 'POINTS']].map(([k, l]) =>
         `<span role="tab" tabindex="0" aria-selected="${k === key}" data-pk="${k}" class="${k === key ? 'on' : ''}" style="cursor:pointer">${l}</span>`).join('')}</div>
       <div class="panel__cols"><span>Contributor</span><span>${esc(key)}</span></div>
       <div>${rows}</div>
