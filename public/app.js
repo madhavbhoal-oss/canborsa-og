@@ -391,16 +391,15 @@
     <section class="page-head"><div class="wrap">
       <span class="pill reveal">Contributor statistics</span>
       <h1 class="reveal d1" style="margin-top:20px">Find an <span class="orange">OG</span></h1>
-      <p class="lead reveal d2">Search any contributor to see their rank, points, contribution weight and a full breakdown against the program average.</p>
+      <p class="lead reveal d2">Search any contributor to see their rank, points and contribution weight.</p>
     </div></section>
     <section><div class="wrap">
       ${statusAlert()}
       <div class="toolbar"><label class="search">${ico('search')}<input id="pq" type="search" placeholder="Search OG member or X username" autocomplete="off" aria-label="Search contributors"></label></div>
       <div class="picker" id="picker"></div>
     </div></section>
-    <section class="section"><div class="wrap grid g2">
+    <section class="section"><div class="wrap">
       <div class="card"><h3>Top 10 by points</h3><p class="muted" style="margin:6px 0 20px;font-size:14px">Total Points as calculated in the sheet</p><div class="bars" id="bars-points"></div></div>
-      <div class="card"><h3>Top 10 by views</h3><p class="muted" style="margin:6px 0 20px;font-size:14px">Reach across X</p><div class="bars" id="bars-views"></div></div>
     </div></section>`;
     $('#pq').addEventListener('input', updatePicker);
     $('#pq').addEventListener('keydown', (e) => { if (e.key === 'Enter') { const a = $('#picker a'); if (a) a.click(); } });
@@ -420,7 +419,7 @@
       const top = [...ms].sort((a, b) => (b[k] || 0) - (a[k] || 0)).slice(0, 10); const max = (top[0] && top[0][k]) || 1;
       const el = $('#' + id); if (el) el.innerHTML = top.map((m) => `<a class="bars__row" href="${href('/stats/' + keyOf(m))}" data-link><span class="n">${esc(m.name)}</span><span class="t"><span style="width:${((m[k] || 0) / max) * 100}%"></span></span><b class="num" style="text-align:right">${fmtC(m[k])}</b></a>`).join('');
     };
-    bars('points', 'bars-points'); bars('views', 'bars-views');
+    bars('points', 'bars-points');
   }
 
   function profile(key, soft) {
@@ -450,7 +449,7 @@
     </div></section>
     <section><div class="wrap">
       ${statusAlert()}
-      <div class="profile">
+      <div class="profile profile--single">
         <div style="display:flex;flex-direction:column;gap:16px">
           <div class="card card--accent reveal d1">
             <div class="split">
@@ -471,12 +470,6 @@
             <div class="share"><code>${esc(location.host)}<b>${esc(href('/stats/' + keyOf(m)))}</b></code><button class="btn btn--primary btn--sm" id="copy">${ico('copy')}Copy link</button></div></div>
           <div class="pager">${prev ? L('/stats/' + keyOf(prev), `${ico('chevL')} #${prev.rank ?? ''} ${esc(prev.name)}`, 'btn btn--ghost btn--sm') : '<span></span>'}
             ${next ? L('/stats/' + keyOf(next), `#${next.rank ?? ''} ${esc(next.name)} ${ico('chevR')}`, 'btn btn--ghost btn--sm') : ''}</div>
-        </div>
-        <div class="card reveal d2"><h3>Contribution breakdown</h3><p class="muted" style="font-size:13px;margin:6px 0 4px">Bar = share of the program's top value · marker = program average</p>
-          ${METRICS.map((x) => { const v = m[x.k] || 0, a = avg(x.k), mx = max(x.k); const ratio = a ? v / a : 0;
-            return `<div class="metric"><span class="metric__label">${ico(x.i)}${x.l}</span><span class="metric__val num">${fmtN(v)}</span>
-              <div class="metric__bar"><span style="width:${(v / mx) * 100}%"></span><i style="left:${Math.min(99, (a / mx) * 100)}%"></i></div>
-              <span class="metric__sub">${a ? (ratio >= 1 ? `<span class="orange">${ratio.toFixed(1)}×</span> program average` : `${Math.round(ratio * 100)}% of program average`) : '—'} · avg ${fmtC(Math.round(a))}</span></div>`; }).join('')}
         </div>
       </div>
     </div></section>`;
