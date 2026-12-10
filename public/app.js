@@ -550,6 +550,8 @@
     <section class="section"><div class="wrap grid g2">
       <div class="card"><h3>How rankings work</h3><ul class="list">
         <li>${ico('sheet')}<span>Ranks, Total Points and Contribution Weight come directly from the official program sheet.</span></li>
+        <li>${ico('bolt')}<span>Points come from everything you contribute: X content, on-chain activity on Canborsa, referrals, community activity and your overall metrics.</span></li>
+        <li>${ico('star')}<span>The more you contribute, the more points you earn. Consistency, quality and range across categories climb the fastest.</span></li>
         <li>${ico('refresh')}<span>The portal checks the sheet every 5 minutes and updates as soon as anything changes.</span></li>
         <li>${ico('chart')}<span>Movement arrows show how many places an OG moved since the previous update.</span></li>
         <li>${ico('shield')}<span>Rewards are allocated by the Canborsa team based on final season standings.</span></li>
