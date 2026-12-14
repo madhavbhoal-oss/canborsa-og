@@ -10,7 +10,7 @@ const path = require('path');
 const zlib = require('zlib');
 const crypto = require('crypto');
 const { fetchRows } = require('./source');
-const { buildLeaderboard } = require('./parse');
+const { buildLeaderboard, buildRoster } = require('./parse');
 
 loadDotEnv(path.join(__dirname, '..', '.env'));
 
@@ -48,7 +48,7 @@ async function sync(reason = 'schedule') {
   syncing = (async () => {
     state.lastAttemptAt = new Date().toISOString();
     try {
-      const { rows, source } = await fetchRows(cfg);
+      const { rows, rosterRows, source } = await fetchRows(cfg);
       if (!rows || rows.length < 1) throw new Error(`No rows found from row ${cfg.headerRow} in "${cfg.sheetName}"`);
       const board = buildLeaderboard(rows, { headerRow: cfg.headerRow });
       if (board.members.length === 0 && state.members.length > 0) {
@@ -66,7 +66,7 @@ async function sync(reason = 'schedule') {
       } else {
         board.members.forEach((m, i) => { m.move = state.members[i] ? state.members[i].move : 0; });
       }
-      Object.assign(state, board, { source, hash, syncedAt: new Date().toISOString(), status: 'ok', error: null });
+      Object.assign(state, board, { roster: buildRoster(rosterRows, board.members), source, hash, syncedAt: new Date().toISOString(), status: 'ok', error: null });
       renderPayload();
       fs.mkdir(path.dirname(CACHE_FILE), { recursive: true }, () =>
         fs.writeFile(CACHE_FILE, JSON.stringify(state), () => {}));
@@ -93,6 +93,7 @@ function renderPayload() {
     },
     totals: state.totals,
     members: state.members,
+    roster: state.roster || null,
   };
   const body = Buffer.from(JSON.stringify(out));
   payload = { body, gz: zlib.gzipSync(body), etag: '"' + crypto.createHash('sha1').update(body).digest('base64url').slice(0, 20) + '"' };

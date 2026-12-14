@@ -149,6 +149,7 @@
   const routes = [
     [/^\/$/, home, 'Dashboard', 'home'],
     [/^\/leaderboard\/?$/, leaderboard, 'Live Leaderboard', 'leaderboard'],
+    [/^\/all\/?$/, allOGs, 'All OGs', 'all'],
     [/^\/stats\/?$/, statsIndex, 'Contributor Statistics', 'stats'],
     [/^\/stats\/([^/]+)\/?$/, profile, 'Contributor', 'stats'],
     [/^\/guidelines\/?$/, guidelines, 'Program Guidelines', 'guidelines'],
@@ -370,6 +371,55 @@
 </div>`;
     }).join('');
     S.changed = new Set();
+  }
+
+
+  // ---------- all OGs (OG Roster tab)
+  const RS = { q: '', f: 'all' };
+  function allOGs(soft) {
+    if (soft && $('#og-list')) return updateAll();
+    main.innerHTML = `
+    <section class="page-head"><div class="wrap">
+      <span class="pill reveal">OG roster <b>· ${esc(C.season || '')}</b></span>
+      <h1 class="reveal d1" style="margin-top:20px">All <span class="orange">OGs</span></h1>
+      <p class="lead reveal d2">Every member of the OG program, whether or not they're on the leaderboard yet. Status comes straight from the program's OG Roster.</p>
+    </div></section>
+    <section><div class="wrap">
+      ${statusAlert()}
+      <div class="og-stats" id="og-stats"></div>
+      <div class="toolbar">
+        <label class="search">${ico('search')}<input id="oq" type="search" placeholder="Search Telegram or X username" autocomplete="off" value="${esc(RS.q)}" aria-label="Search OGs"></label>
+        <div class="chips" role="group" aria-label="Filter">${[['all', 'All'], ['ranked', 'On leaderboard'], ['pending', 'Not ranked yet'], ['inactive', 'Inactive']].map(([v, l]) =>
+          `<button class="chip ${RS.f === v ? 'on' : ''}" data-of="${v}" aria-pressed="${RS.f === v}">${l}</button>`).join('')}</div>
+      </div>
+      <div class="og-list" id="og-list"></div>
+    </div></section>`;
+    $('#oq').addEventListener('input', (e) => { RS.q = e.target.value; updateAll(); });
+    main.querySelectorAll('[data-of]').forEach((b) => b.addEventListener('click', () => {
+      RS.f = b.dataset.of; main.querySelectorAll('[data-of]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); updateAll();
+    }));
+    updateAll();
+  }
+  function updateAll() {
+    const box = $('#og-list'); if (!box) return;
+    if (!S.data) { box.innerHTML = Array.from({ length: 8 }, () => '<div class="card skeleton" style="height:76px"></div>').join(''); return; }
+    const roster = S.data.roster || members().map((m) => ({ telegram: m.name, username: m.username, active: null, rank: m.rank, points: m.points, ranked: true }));
+    const n = roster.length, ranked = roster.filter((r) => r.ranked).length, inactive = roster.filter((r) => r.active === false).length;
+    $('#og-stats').innerHTML = [['Total OGs', n, 'users'], ['On leaderboard', ranked, 'trophy'], ['Not ranked yet', n - ranked, 'clock'], ['Inactive', inactive, 'x']]
+      .map(([l, v, i]) => `<div class="card stat"><span class="stat__label">${ico(i)}${l}</span><span class="stat__value num">${v}</span></div>`).join('');
+    const q = RS.q.trim().toLowerCase().replace(/^@/, '');
+    const list = roster.filter((r) => (!q || (r.telegram || '').toLowerCase().replace(/^@/, '').includes(q) || (r.username || '').toLowerCase().includes(q)) &&
+      (RS.f === 'all' || (RS.f === 'ranked' && r.ranked) || (RS.f === 'pending' && !r.ranked && r.active !== false) || (RS.f === 'inactive' && r.active === false)));
+    if (!list.length) { box.innerHTML = `<div class="empty" style="grid-column:1/-1">${ico('search')}<div>No OGs match.</div></div>`; return; }
+    box.innerHTML = list.map((r) => {
+      const m = { name: r.telegram || r.username, username: r.username };
+      const status = r.active === false ? '<span class="st st--off">Inactive</span>' : r.active === true ? '<span class="st st--on">Active</span>' : '';
+      const lb = r.ranked ? `<span class="og-lb">${rankBadge(r.rank)}<b class="num">${fmtN(r.points)}</b><small>pts</small></span>`
+        : '<span class="og-lb og-lb--none">Not ranked yet</span>';
+      const inner = `${avatar(m, 'av--md')}<span class="og-id"><b>${esc(r.telegram || '@' + r.username)}</b>${r.username ? `<span>@${esc(r.username)} on X</span>` : ''}</span>${status}${lb}`;
+      return r.ranked ? `<a href="${href('/stats/' + (r.username || encodeURIComponent(r.telegram)))}" data-link class="card card--link og-row">${inner}</a>`
+        : `<div class="card og-row ${r.active === false ? 'og-row--off' : ''}">${inner}</div>`;
+    }).join('');
   }
 
   // ---------- contributor stats

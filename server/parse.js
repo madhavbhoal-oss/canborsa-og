@@ -130,4 +130,45 @@ function buildLeaderboard(rows, { headerRow = 512 } = {}) {
   return { members, totals, warnings, skipped: skipped + inactive + duplicates, excluded: { empty: skipped, inactive, duplicates } };
 }
 
-module.exports = { buildLeaderboard, COLUMNS, toNumber, toHandle };
+/**
+ * OG Roster tab -> every OG, joined with their leaderboard entry (by X username).
+ * Header row is found automatically (the row containing "X Username").
+ */
+function buildRoster(rosterRows, members) {
+  if (!Array.isArray(rosterRows) || !rosterRows.length) return null;
+  const hi = rosterRows.findIndex((r) => (r || []).some((c) => norm(c) === 'xusername'));
+  if (hi < 0) return null;
+  const head = rosterRows[hi].map(norm);
+  const col = (test) => head.findIndex(test);
+  const cTg = col((h) => h.includes('telegram'));
+  const cX = col((h) => h === 'xusername');
+  const cAct = col((h) => h.startsWith('active'));
+  const byHandle = new Map(members.filter((m) => m.username).map((m) => [m.username.toLowerCase(), m]));
+  const seen = new Set();
+  const out = [];
+  for (const r of rosterRows.slice(hi + 1)) {
+    const cells = r || [];
+    const rawTg = String(cells[cTg] ?? '').trim();
+    const tg = rawTg.includes('@') ? rawTg.slice(rawTg.indexOf('@')) : rawTg;
+    const handle = toHandle(cells[cX]);
+    if (!handle && (!tg || isPlaceholder(tg))) continue;
+    const key = (handle || tg).toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const a = String(cells[cAct] ?? '').trim().toLowerCase();
+    const m = handle ? byHandle.get(handle.toLowerCase()) : null;
+    out.push({ telegram: tg, username: handle, active: a.startsWith('y') ? true : a.startsWith('n') ? false : null,
+      rank: m ? m.rank : null, points: m ? m.points : null, ranked: !!m });
+  }
+  // OGs on the leaderboard but missing from the roster
+  for (const m of members) {
+    const key = (m.username || m.name).toLowerCase();
+    if (!seen.has(key)) { seen.add(key); out.push({ telegram: m.name, username: m.username, active: null, rank: m.rank, points: m.points, ranked: true }); }
+  }
+  out.sort((x, y) => (x.ranked !== y.ranked ? (x.ranked ? -1 : 1)
+    : x.ranked ? (x.rank ?? 1e9) - (y.rank ?? 1e9)
+    : (x.active === false) - (y.active === false) || (x.telegram || x.username).localeCompare(y.telegram || y.username, undefined, { sensitivity: 'base' })));
+  return out;
+}
+
+module.exports = { buildRoster, buildLeaderboard, COLUMNS, toNumber, toHandle };

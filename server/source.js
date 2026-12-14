@@ -72,6 +72,23 @@ function rowsFromXlsx(buf, cfg) {
   return out;
 }
 
+const ROSTER_TAB = process.env.ROSTER_TAB || 'OG Roster';
+
+function rosterFromXlsx(buf) {
+  try {
+    const { rows } = readSheet(buf, ROSTER_TAB, { fromRow: 1, maxCol: 6 });
+    const last = Math.max(0, ...rows.keys());
+    const out = [];
+    for (let r = 1; r <= last; r++) out.push(rows.get(r) || []);
+    return out;
+  } catch (e) { if (e.code === 'SHEET_NOT_FOUND') return null; throw e; }
+}
+
+/** Reads both tabs from one workbook download. */
+function fromXlsx(buf, cfg) {
+  return { rows: rowsFromXlsx(buf, cfg), rosterRows: rosterFromXlsx(buf) };
+}
+
 async function viaSheetsApi(cfg, token) {
   const range = encodeURIComponent(`'${cfg.sheetName.replace(/'/g, "''")}'!A${cfg.headerRow}:M`);
   const url = `https://sheets.googleapis.com/v4/spreadsheets/${cfg.fileId}/values/${range}?valueRenderOption=FORMATTED_VALUE&majorDimension=ROWS` +
@@ -79,7 +96,14 @@ async function viaSheetsApi(cfg, token) {
   const res = await fetchWithTimeout(url, { headers: token ? { authorization: 'Bearer ' + token } : {} });
   if (!res.ok) throw await googleError(res, 'Sheets API read');
   const body = await res.json();
-  return body.values || [];
+  let rosterRows = null;
+  try { // optional second tab
+    const rr = encodeURIComponent(`'${ROSTER_TAB.replace(/'/g, "''")}'!A1:F`);
+    const r2 = await fetchWithTimeout(`https://sheets.googleapis.com/v4/spreadsheets/${cfg.fileId}/values/${rr}?valueRenderOption=FORMATTED_VALUE` +
+      (token ? '' : `&key=${encodeURIComponent(cfg.apiKey)}`), { headers: token ? { authorization: 'Bearer ' + token } : {} });
+    if (r2.ok) rosterRows = (await r2.json()).values || [];
+  } catch { /* roster is optional */ }
+  return { rows: body.values || [], rosterRows };
 }
 
 async function viaDriveDownload(cfg, token, mimeType) {
@@ -89,7 +113,7 @@ async function viaDriveDownload(cfg, token, mimeType) {
     : `${base}?alt=media&supportsAllDrives=true`;
   const res = await fetchWithTimeout(url, { headers: { authorization: 'Bearer ' + token } });
   if (!res.ok) throw await googleError(res, 'Drive download');
-  return rowsFromXlsx(Buffer.from(await res.arrayBuffer()), cfg);
+  return fromXlsx(Buffer.from(await res.arrayBuffer()), cfg);
 }
 
 async function viaPublic(cfg) {
@@ -102,7 +126,7 @@ async function viaPublic(cfg) {
     try {
       const res = await fetchWithTimeout(u);
       const buf = Buffer.from(await res.arrayBuffer());
-      if (res.ok && buf.length > 4 && buf.readUInt32LE(0) === 0x04034b50) return rowsFromXlsx(buf, cfg);
+      if (res.ok && buf.length > 4 && buf.readUInt32LE(0) === 0x04034b50) return fromXlsx(buf, cfg);
       lastErr = new Error(`Public download returned HTTP ${res.status} (not an xlsx) — is the file shared "Anyone with the link"?`);
     } catch (e) { lastErr = e; }
   }
@@ -116,15 +140,15 @@ async function fetchRows(cfg) {
     const sample = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'sample.json'), 'utf8'));
     return { rows: sample.rows, source: 'demo' };
   }
-  if (mode === 'file') return { rows: rowsFromXlsx(fs.readFileSync(process.env.SHEET_FILE_PATH), cfg), source: 'local-file' };
-  if (mode === 'public') return { rows: await viaPublic(cfg), source: 'public-download' };
-  if (mode === 'apikey') return { rows: await viaSheetsApi(cfg, null), source: 'sheets-api-key' };
+  if (mode === 'file') return { ...fromXlsx(fs.readFileSync(process.env.SHEET_FILE_PATH), cfg), source: 'local-file' };
+  if (mode === 'public') return { ...(await viaPublic(cfg)), source: 'public-download' };
+  if (mode === 'apikey') return { ...(await viaSheetsApi(cfg, null)), source: 'sheets-api-key' };
 
   const sa = loadServiceAccount();
   if (!sa) throw new Error('No Google service account configured (set GOOGLE_SERVICE_ACCOUNT_JSON or _BASE64).');
   const token = await getAccessToken(sa);
-  if (mode === 'sheets') return { rows: await viaSheetsApi(cfg, token), source: 'sheets-api' };
-  if (mode === 'xlsx') return { rows: await viaDriveDownload(cfg, token, null), source: 'drive-xlsx' };
+  if (mode === 'sheets') return { ...(await viaSheetsApi(cfg, token)), source: 'sheets-api' };
+  if (mode === 'xlsx') return { ...(await viaDriveDownload(cfg, token, null)), source: 'drive-xlsx' };
 
   // auto: detect file type
   const metaRes = await fetchWithTimeout(
@@ -133,9 +157,9 @@ async function fetchRows(cfg) {
   if (!metaRes.ok) throw await googleError(metaRes, 'Drive metadata');
   const meta = await metaRes.json();
   if (meta.mimeType === 'application/vnd.google-apps.spreadsheet') {
-    return { rows: await viaSheetsApi(cfg, token), source: 'sheets-api', modifiedTime: meta.modifiedTime };
+    return { ...(await viaSheetsApi(cfg, token)), source: 'sheets-api', modifiedTime: meta.modifiedTime };
   }
-  return { rows: await viaDriveDownload(cfg, token, meta.mimeType), source: 'drive-xlsx', modifiedTime: meta.modifiedTime };
+  return { ...(await viaDriveDownload(cfg, token, meta.mimeType)), source: 'drive-xlsx', modifiedTime: meta.modifiedTime };
 }
 
-module.exports = { fetchRows, rowsFromXlsx };
+module.exports = { fetchRows, rowsFromXlsx, rosterFromXlsx };

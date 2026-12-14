@@ -18,7 +18,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { fetchRows } = require('../server/source');
-const { buildLeaderboard } = require('../server/parse');
+const { buildLeaderboard, buildRoster } = require('../server/parse');
 
 const root = path.join(__dirname, '..');
 const out = path.join(root, 'dist-static');
@@ -58,7 +58,7 @@ function setOutput(k, v) {
 
 (async () => {
   console.log(`Reading "${cfg.sheetName}" from row ${cfg.headerRow} (mode=${cfg.mode})`);
-  const { rows, source } = await fetchRows(cfg);
+  const { rows, rosterRows, source } = await fetchRows(cfg);
   const board = buildLeaderboard(rows, { headerRow: cfg.headerRow });
   if (board.members.length === 0) throw new Error('Sheet returned zero members — not deploying (keeping the live leaderboard).');
   board.warnings.forEach((w) => console.warn('WARNING:', w));
@@ -66,7 +66,8 @@ function setOutput(k, v) {
 
   const prev = await previous();
   const prevMembers = (prev && prev.members) || [];
-  const dataChanged = !prev || strip(prevMembers) !== strip(board.members);
+  const roster = buildRoster(rosterRows, board.members);
+  const dataChanged = !prev || strip(prevMembers) !== strip(board.members) || JSON.stringify(prev.roster || null) !== JSON.stringify(roster);
   const prevRank = new Map(prevMembers.map((m) => [m.username || m.name, m.rank]));
   board.members.forEach((m, i) => {
     if (!dataChanged) { m.move = prevMembers[i] ? prevMembers[i].move : 0; return; }
@@ -84,6 +85,7 @@ function setOutput(k, v) {
     },
     totals: board.totals,
     members: board.members,
+    roster,
   };
 
   // ---- assemble static site
