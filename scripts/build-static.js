@@ -96,6 +96,9 @@ function setOutput(k, v) {
     .replace(/(href|src)="\/(?!\/)/g, '$1="') // relative asset paths (works on github.io/<repo>/ and custom domains)
     .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="${csp}">`)
     .replace('<script src="config.js"></script>', '<script src="static.js"></script>\n  <script src="config.js"></script>');
+  // cache-busting: browsers/CDN cache JS/CSS for ~10 min on GitHub Pages; a content hash forces fresh files after each deploy
+  const ver = crypto.createHash('sha1').update(['app.js', 'styles.css', 'config.js'].map((f) => fs.readFileSync(path.join(out, f))).join('')).digest('hex').slice(0, 10);
+  html = html.replace(/(src|href)="(app\.js|styles\.css|config\.js|static\.js)"/g, `$1="$2?v=${ver}"`);
   fs.writeFileSync(path.join(out, 'index.html'), html);
   fs.writeFileSync(path.join(out, '404.html'), html);
   fs.writeFileSync(path.join(out, 'static.js'), "window.__OG_HASH__=true;window.__OG_DATA_URL__='data.json';\n");
