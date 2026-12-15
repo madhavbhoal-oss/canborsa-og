@@ -74,3 +74,12 @@ test('real workbook parses cleanly', { skip: !fs.existsSync(real) }, () => {
   assert.strictEqual(new Set(ids).size, ids.length);
   b.members.forEach((m, i) => assert.strictEqual(m.rank, i + 1));
 });
+
+test('roster fixes a misaligned OG Member name by X username', () => {
+  const { buildRoster } = require('../server/parse');
+  const H = ['Rank', 'OG Member', 'X Username', 'Total Posts', 'Total Views', 'Total Likes', 'Video Content', 'Quote RT', 'X Spaces', 'Total Points', 'Contribution Weight', 'Total Replies', 'Total Bookmarks'];
+  const b = buildLeaderboard([H, [1, '@godwin26610', '@JARMIU9', 1, 100, 3, 0, 0, 0, 59, '1%', 1, 0]]);
+  const roster = buildRoster([['Telegram Username', 'X Username', 'Active? (Yes/No)'], ['@Jarmiu9', '@JARMIU9', 'Yes'], ['@godwin26610', '@godwin26610', 'Yes']], b.members);
+  assert.strictEqual(b.members[0].name, '@Jarmiu9');
+  assert.strictEqual(roster.find((r) => r.username === 'godwin26610').ranked, false);
+});

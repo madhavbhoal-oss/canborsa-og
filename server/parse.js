@@ -144,6 +144,15 @@ function buildRoster(rosterRows, members) {
   const cX = col((h) => h === 'xusername');
   const cAct = col((h) => h.startsWith('active'));
   const byHandle = new Map(members.filter((m) => m.username).map((m) => [m.username.toLowerCase(), m]));
+  // The roster is the source of truth for who owns an X username: fix any OG Member name
+  // on the leaderboard that doesn't match (the sheet's lookup formula can misalign names).
+  for (const r of rosterRows.slice(hi + 1)) {
+    const cells = r || [];
+    const raw = String(cells[cTg] ?? '').trim();
+    const tg = raw.includes('@') ? raw.slice(raw.indexOf('@')) : raw;
+    const m = byHandle.get(toHandle(cells[cX]).toLowerCase());
+    if (m && tg && !isPlaceholder(tg) && m.name !== tg) { m.nameInSheet = m.name; m.name = tg; }
+  }
   const seen = new Set();
   const out = [];
   for (const r of rosterRows.slice(hi + 1)) {
